@@ -1,36 +1,74 @@
 import { useState, useEffect } from 'react';
+import API from './api';
 import TransactionForm from './components/TransactionForm';
 import TransactionList from './components/TransactionList';
-
 const STORAGE_KEY = 'financial_tracker_transactions';
 
 export default function App() {
-  const [transactions, setTransactions] = useState(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : [];
-  });
+ const [transactions, setTransactions] = useState([]);
   const [editingItem, setEditingItem] = useState(null);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-  }, [transactions]);
-
-  const handleFormSubmit = (data) => {
-    if (editingItem) {
-      setTransactions((prev) =>
-        prev.map((item) => (item.id === editingItem.id ? { ...data, id: editingItem.id } : item))
-      );
-      setEditingItem(null);
-    } else {
-      setTransactions((prev) => [{ ...data, id: Date.now() }, ...prev]);
+  const fetchTransactions = async () => {
+    try {
+      const response = await API.get('/transactions');
+      setTransactions(response.data.data);
+      console.log("Transactions fetched successfully!");
+    } catch (error) {
+      console.error("Error fetching transactions:", error);
     }
   };
-const handleDelete = (id) => {
-    const isConfirmed = window.confirm('Are you sure you want to delete this transaction?');
-    if (!isConfirmed) return;
 
-    setTransactions((prev) => prev.filter((item) => item.id !== id));
-  };
+  fetchTransactions();
+}, []);
+  
+const handleFormSubmit = async (data) => {
+  try {
+    if (editingItem) {
+      const response = await API.put(
+        `/transactions/${editingItem._id}`,
+        data
+      );
+
+      setTransactions((prev) =>
+        prev.map((item) =>
+          item._id === editingItem._id ? response.data.data : item
+        )
+      );
+
+      setEditingItem(null);
+    } else {
+      const response = await API.post('/transactions', data);
+
+      setTransactions((prev) => [
+        response.data.data,
+        ...prev
+      ]);
+    }
+  } catch (error) {
+    console.error("Transaction Error:", error);
+    alert("Transaction could not be saved!");
+  }
+};
+
+const handleDelete = async (_id) => {
+  const isConfirmed = window.confirm(
+    'Are you sure you want to delete this transaction?'
+  );
+
+  if (!isConfirmed) return;
+
+  try {
+    await API.delete(`/transactions/${_id}`);
+
+    setTransactions((prev) =>
+      prev.filter((item) => item._id !== _id)
+    );
+  } catch (error) {
+    console.error("Delete Error:", error);
+    alert("Transaction could not be deleted!");
+  }
+};
   
   const totalIncome = transactions
     .filter((t) => t.type === 'income')

@@ -7,9 +7,10 @@ const connectDB = async () => {
         console.log("MongoDB Connected Successfully!");
     } 
     catch (error) {
-        console.log("Database Connection Failed:", error.message);
-        process.exit(1);
-    }
+    console.log("Database Connection Failed:");
+    console.dir(error, { depth: 5 });
+    process.exit(1);
+}
 };
 
 export default connectDB;

@@ -43,7 +43,7 @@ export default function TransactionList({ transactions, onEdit, onDelete }) {
               </tr>
             ) : (
               filtered.map((item, i) => (
-                <tr key={item.id}>
+                <tr key={item._id}>
                   <td>{i + 1}</td>
                   <td>{item.title}</td>
                   <td>
@@ -58,7 +58,7 @@ export default function TransactionList({ transactions, onEdit, onDelete }) {
                   <td>{item.category}</td>
                   <td className="actions">
                     <button className="edit-btn" onClick={() => onEdit(item)}>Edit</button>
-                    <button className="delete-btn" onClick={() => onDelete(item.id)}>Delete</button>
+                    <button className="delete-btn" onClick={() => onDelete(item._id)}>Delete</button>
                   </td>
                 </tr>
               ))
